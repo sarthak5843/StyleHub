@@ -1,0 +1,110 @@
+.footer {
+  background: var(--black);
+  color: var(--white);
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.footer__top {
+  padding: 80px 0 60px;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+
+.footer__logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.footer__logo span {
+  color: var(--gold);
+}
+
+.footer__brand p {
+  font-size: 14px;
+  color: var(--gray-400);
+  line-height: 1.8;
+  max-width: 280px;
+}
+
+.footer__col h4 {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 20px;
+}
+
+.footer__col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer__col ul li {
+  display: block;
+}
+
+.footer__col ul li a,
+.footer__col ul li button {
+  font-size: 14px;
+  color: var(--gray-400);
+  transition: var(--transition);
+  background: none;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  display: inline-block;
+  border: none;
+  outline: none;
+  padding: 0;
+  text-decoration: none;
+}
+
+.footer__col ul li a:hover,
+.footer__col ul li button:hover {
+  color: var(--white);
+  padding-left: 4px;
+}
+
+.footer__bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 24px 0;
+}
+
+.footer__bottom .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer__bottom p {
+  font-size: 13px;
+  color: var(--gray-400);
+}
+
+@media (max-width: 768px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer__bottom .container {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+}
