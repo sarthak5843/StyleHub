@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { getMyOrders } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import './Orders.css';
@@ -22,7 +23,10 @@ const Orders = () => {
     if (!user) { navigate('/login'); return; }
     getMyOrders()
       .then(({ data }) => setOrders(data))
-      .catch(() => {})
+      .catch((err) => {
+        console.error('Orders fetch error:', err.response?.status, err.response?.data);
+        toast.error('Failed to load orders. Please try again.');
+      })
       .finally(() => setLoading(false));
   }, [user, navigate]);
 
@@ -93,7 +97,12 @@ const Orders = () => {
 
                   <div className="order-card__footer">
                     <p className="order-card__address">📍 {order.shippingAddress}</p>
-                    <p className="order-card__total">Total: <strong>₹{order.totalAmount.toLocaleString()}</strong></p>
+                    <div className="order-card__footer-right">
+                      <p className="order-card__total">Total: <strong>₹{order.totalAmount.toLocaleString()}</strong></p>
+                      <Link to={`/orders/${order.id}/track`} className="btn-outline order-track-btn">
+                        Track Order
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

@@ -35,11 +35,10 @@ public class AuthService {
         userRepository.save(user);
 
         String token = jwtUtil.generateToken(user.getEmail());
-        return new AuthResponse(token, user.getEmail(), user.getFullName(), user.getRole());
+        return new AuthResponse(token, user.getEmail(), user.getFullName(), user.getRole(), user.getAddress());
     }
 
     public AuthResponse login(LoginRequest request) {
-        // This throws an exception if credentials are wrong
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
@@ -48,6 +47,6 @@ public class AuthService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         String token = jwtUtil.generateToken(user.getEmail());
-        return new AuthResponse(token, user.getEmail(), user.getFullName(), user.getRole());
+        return new AuthResponse(token, user.getEmail(), user.getFullName(), user.getRole(), user.getAddress());
     }
 }

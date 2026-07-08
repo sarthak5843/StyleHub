@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -24,6 +24,7 @@ const Admin = () => {
   const [couponForm, setCouponForm] = useState({
     code: '', description: '', discountPercent: '', firstTimeOnly: false, expiryDate: ''
   });
+  const [countdowns, setCountdowns] = useState({});
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState({
@@ -116,6 +117,45 @@ const Admin = () => {
   };
 
   // ── Coupon handlers ──
+  // Parse LocalDateTime string ("2025-07-10T13:16:00") as LOCAL time, not UTC
+  const parseLocalDateTime = (str) => {
+    if (!str) return null;
+    // Replace the T separator and parse as local
+    const [date, time] = str.split('T');
+    const [y, mo, d] = date.split('-').map(Number);
+    const [h, mi, s = 0] = time.split(':').map(Number);
+    return new Date(y, mo - 1, d, h, mi, s).getTime();
+  };
+
+  const formatCountdown = (diff) => {
+    if (diff <= 0) return 'Expired';
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    if (d > 0) return `${d}d ${h}h ${m}m ${s}s`;
+    if (h > 0) return `${h}h ${m}m ${s}s`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
+  };
+
+  useEffect(() => {
+    if (tab !== 'Coupons') return;
+    const tick = () => {
+      const now = Date.now();
+      const next = {};
+      coupons.forEach(c => {
+        if (!c.expiryDate) return;
+        const expiry = parseLocalDateTime(c.expiryDate);
+        next[c.id] = formatCountdown(expiry - now);
+      });
+      setCountdowns(next);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [coupons, tab]);
+
   const handleAddCoupon = async (e) => {
     e.preventDefault();
     try {
@@ -393,8 +433,8 @@ const Admin = () => {
                     <input type="number" min="1" max="100" value={couponForm.discountPercent} onChange={e => setCouponForm({ ...couponForm, discountPercent: e.target.value })} required placeholder="e.g. 10" />
                   </div>
                   <div className="input-group">
-                    <label>Expiry Date (optional)</label>
-                    <input type="date" value={couponForm.expiryDate} onChange={e => setCouponForm({ ...couponForm, expiryDate: e.target.value })} />
+                    <label>Expiry Date & Time (optional)</label>
+                    <input type="datetime-local" value={couponForm.expiryDate} onChange={e => setCouponForm({ ...couponForm, expiryDate: e.target.value })} />
                   </div>
                   <div className="admin-coupon-check">
                     <input type="checkbox" id="firstTimeOnly" checked={couponForm.firstTimeOnly} onChange={e => setCouponForm({ ...couponForm, firstTimeOnly: e.target.checked })} />
@@ -417,8 +457,15 @@ const Admin = () => {
                         <p className="admin-coupon-item__desc">{c.description || `${c.discountPercent}% discount`}</p>
                         <p className="admin-coupon-item__meta">
                           {c.discountPercent}% off
-                          {c.expiryDate ? ` · Expires ${new Date(c.expiryDate).toLocaleDateString('en-IN')}` : ' · No expiry'}
+                          {c.expiryDate
+                            ? ` · Expires ${new Date(c.expiryDate + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }).replace(/:\d{2}\s/, ' ')}`
+                            : ' · No expiry'}
                         </p>
+                        {c.expiryDate && (
+                          <p className={`admin-coupon-item__countdown ${countdowns[c.id] === 'Expired' ? 'expired' : ''}`}>
+                            ⏱ {countdowns[c.id] || '...'}
+                          </p>
+                        )}
                       </div>
                       <div className="admin-table__actions">
                         <button className="edit-btn" onClick={() => handleToggleCoupon(c.id)}>

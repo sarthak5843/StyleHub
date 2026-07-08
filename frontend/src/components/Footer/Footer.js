@@ -86,8 +86,8 @@ const Footer = () => {
 
       <div className="footer__bottom">
         <div className="container">
-          <p>© 2025 StyleHub. All rights reserved.</p>
-          <p>Made with ❤️ for fashion lovers</p>
+          <p>hi sir good afternoon.</p>
+          <p>this is stylehub</p>
         </div>
       </div>
     </footer>

@@ -3,7 +3,7 @@ package com.stylehub.backend.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 public class CouponRequest {
@@ -18,5 +18,5 @@ public class CouponRequest {
 
     private boolean firstTimeOnly = false;
 
-    private LocalDate expiryDate;
+    private LocalDateTime expiryDate;
 }

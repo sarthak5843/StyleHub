@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // All API calls go to our Spring Boot backend on port 8080
 const API = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:8080/api',
 });
 
 // Automatically attach JWT token to every request if user is logged in
@@ -50,3 +50,12 @@ export const getAllCoupons = () => API.get('/coupons');
 export const createCoupon = (data) => API.post('/coupons', data);
 export const deleteCoupon = (id) => API.delete(`/coupons/${id}`);
 export const toggleCoupon = (id) => API.put(`/coupons/${id}/toggle`);
+
+// Payment
+export const createPaymentOrder = (amount) => API.post('/payment/create-order', { amount });
+export const verifyPayment = (data) => API.post('/payment/verify', data);
+export const placeOrderDirect = (data) => API.post('/orders', data);
+
+// Profile
+export const getProfile = () => API.get('/profile');
+export const updateProfile = (data) => API.put('/profile', data);

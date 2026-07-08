@@ -9,7 +9,7 @@ import com.stylehub.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -55,7 +55,7 @@ public class CouponService {
 
         if (coupon == null) return CouponValidateResponse.failure("Invalid coupon code");
         if (!coupon.isActive()) return CouponValidateResponse.failure("This coupon is no longer active");
-        if (coupon.getExpiryDate() != null && coupon.getExpiryDate().isBefore(LocalDate.now())) {
+        if (coupon.getExpiryDate() != null && coupon.getExpiryDate().isBefore(LocalDateTime.now())) {
             return CouponValidateResponse.failure("This coupon has expired");
         }
 

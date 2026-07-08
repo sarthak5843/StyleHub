@@ -338,6 +338,19 @@
   color: var(--gray-400);
 }
 
+.admin-coupon-item__countdown {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1565c0;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+
+.admin-coupon-item__countdown.expired {
+  color: #c62828;
+}
+
 .admin-coupon-check {
   display: flex;
   align-items: center;

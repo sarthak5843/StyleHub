@@ -36,8 +36,14 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        final String token = authHeader.substring(7); // remove "Bearer " prefix
-        final String email = jwtUtil.extractEmail(token);
+        final String token = authHeader.substring(7);
+        String email = null;
+        try {
+            email = jwtUtil.extractEmail(token);
+        } catch (Exception e) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         // If email found and user not already authenticated
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {

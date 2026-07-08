@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { placeOrder, validateCoupon, checkFirstTimeUser } from '../../services/api';
+import { validateCoupon, checkFirstTimeUser, createPaymentOrder, verifyPayment, placeOrderDirect } from '../../services/api';
 import './Cart.css';
 
 const Cart = () => {
@@ -15,6 +15,8 @@ const Cart = () => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponLoading, setCouponLoading] = useState(false);
   const [isFirstTime, setIsFirstTime] = useState(false);
+
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
 
   // Check if user is first time - show STYLEHUB20 hint
   useEffect(() => {
@@ -63,23 +65,117 @@ const Cart = () => {
       navigate('/login');
       return;
     }
+    setCheckoutLoading(true);
     try {
-      const orderData = {
-        shippingAddress: user.address || '123 Default Street',
+      // Step 1: Create Razorpay order on backend
+      const { data: razorpayData } = await createPaymentOrder(finalTotal);
+
+      // Step 2: Open Razorpay payment popup
+      const options = {
+        key:         razorpayData.keyId,
+        amount:      razorpayData.amount,
+        currency:    razorpayData.currency,
+        name:        'StyleHub',
+        description: 'Fashion Order',
+        order_id:    razorpayData.razorpayOrderId,
+        prefill: {
+          name:  user.fullName,
+          email: user.email,
+        },
+        theme: { color: '#0a0a0a' },
+
+        // Step 3: On payment success - verify on backend then save order
+        handler: async (response) => {
+          try {
+            const { data } = await verifyPayment({
+              razorpayOrderId:   response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              shippingAddress:   user.address || '123 Default Street',
+              couponCode:        appliedCoupon ? appliedCoupon.code : null,
+              orderItems: cartItems.map((item) => ({
+                productId:       item.id,
+                quantity:        item.quantity,
+                selectedSize:    item.selectedSize,
+                priceAtPurchase: item.price,
+              })),
+            });
+            clearCart();
+            navigate('/order-success', {
+              state: {
+                order:     data.order,
+                paymentId: data.razorpayPaymentId,
+              }
+            });
+          } catch {
+            toast.error('Payment verified but order failed. Contact support.');
+          }
+        },
+
+        // Step 4: On payment failure
+        modal: {
+          ondismiss: () => {
+            setCheckoutLoading(false);
+            toast.info('Payment cancelled');
+          }
+        }
+      };
+
+      // Load Razorpay script if not already loaded
+      if (!window.Razorpay) {
+        await loadRazorpayScript();
+      }
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', () => {
+        toast.error('Payment failed. Please try again.');
+        setCheckoutLoading(false);
+      });
+      rzp.open();
+    } catch {
+      toast.error('Failed to initiate payment. Please try again.');
+      setCheckoutLoading(false);
+    }
+  };
+
+  // Dynamically load Razorpay checkout script
+  const loadRazorpayScript = () => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.body.appendChild(script);
+  });
+
+  // Test mode: skip payment and place order directly
+  const handleTestOrder = async () => {
+    if (!user) {
+      toast.error('Please login to place an order');
+      navigate('/login');
+      return;
+    }
+    if (!user.address) {
+      toast.error('Please add a shipping address in your profile first');
+      navigate('/profile');
+      return;
+    }
+    setCheckoutLoading(true);
+    try {
+      const { data } = await placeOrderDirect({
+        shippingAddress: user.address || '',
         couponCode: appliedCoupon ? appliedCoupon.code : null,
         orderItems: cartItems.map((item) => ({
-          productId: item.id,
-          quantity: item.quantity,
-          selectedSize: item.selectedSize,
+          productId:       item.id,
+          quantity:        item.quantity,
+          selectedSize:    item.selectedSize,
           priceAtPurchase: item.price,
         })),
-      };
-      await placeOrder(orderData);
+      });
       clearCart();
-      toast.success('Order placed successfully!');
-      navigate('/orders');
+      navigate('/order-success', { state: { order: data, paymentId: null } });
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to place order');
+    } finally {
+      setCheckoutLoading(false);
     }
   };
 
@@ -219,8 +315,12 @@ const Cart = () => {
               <span>₹{finalTotal.toLocaleString()}</span>
             </div>
 
-            <button className="btn-primary cart-checkout-btn" onClick={handleCheckout}>
-              Place Order
+            <button className="btn-primary cart-checkout-btn" onClick={handleCheckout} disabled={checkoutLoading}>
+              {checkoutLoading ? 'Processing...' : 'Pay Now'}
+            </button>
+
+            <button className="cart-demo-btn" onClick={handleTestOrder} disabled={checkoutLoading}>
+              Place Order (Demo)
             </button>
 
             <Link to="/products" className="cart-continue">← Continue Shopping</Link>

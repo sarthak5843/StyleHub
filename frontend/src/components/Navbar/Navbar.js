@@ -48,7 +48,7 @@ const Navbar = () => {
         <div className="navbar__actions">
           {user ? (
             <div className="navbar__user">
-              <span className="navbar__username">Hi, {user.fullName.split(' ')[0]}</span>
+              <Link to="/profile" className="navbar__username">Hi, {user.fullName.split(' ')[0]}</Link>
               <Link to="/orders" className="navbar__icon-btn" title="My Orders">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>

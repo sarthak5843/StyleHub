@@ -283,11 +283,29 @@
   width: 100%;
   text-align: center;
   padding: 16px !important;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   background: var(--gold) !important;
 }
 
 .cart-checkout-btn:hover { background: var(--gold-light) !important; }
+
+.cart-demo-btn {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--gray-400);
+  font-size: 12px;
+  text-align: center;
+  padding: 6px 0;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cart-demo-btn:hover { color: var(--white); }
 
 .cart-continue {
   display: block;

@@ -18,6 +18,9 @@ import SizeGuide from './pages/SizeGuide/SizeGuide';
 import Contact from './pages/Contact/Contact';
 import Shipping from './pages/Shipping/Shipping';
 import Returns from './pages/Returns/Returns';
+import OrderSuccess from './pages/OrderSuccess/OrderSuccess';
+import OrderTracking from './pages/OrderTracking/OrderTracking';
+import Profile from './pages/Profile/Profile';
 
 // Redirects to home if user is not an admin
 const AdminRoute = ({ children }) => {
@@ -45,6 +48,9 @@ function App() {
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/cart"        element={<Cart />} />
         <Route path="/orders"      element={<PrivateRoute><Orders /></PrivateRoute>} />
+        <Route path="/order-success" element={<PrivateRoute><OrderSuccess /></PrivateRoute>} />
+        <Route path="/orders/:id/track" element={<PrivateRoute><OrderTracking /></PrivateRoute>} />
+        <Route path="/profile"     element={<PrivateRoute><Profile /></PrivateRoute>} />
         <Route path="/admin"       element={<AdminRoute><Admin /></AdminRoute>} />
         <Route path="/size-guide"  element={<SizeGuide />} />
         <Route path="/contact"     element={<Contact />} />

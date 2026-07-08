@@ -101,6 +101,11 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--gray-600);
+  transition: var(--transition);
+}
+
+.navbar__username:hover {
+  color: var(--black);
 }
 
 .navbar__icon-btn {

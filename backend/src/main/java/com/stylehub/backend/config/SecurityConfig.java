@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/categories/**").permitAll()
                 // Admin only routes
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // Payment routes - authenticated users only
+                .requestMatchers("/api/payment/**").authenticated()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/coupons").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/coupons/**").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/coupons/**").hasRole("ADMIN")
@@ -64,7 +66,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:3000"));
+        config.setAllowedOrigins(List.of(
+                "http://localhost:3000",
+                "https://stylehub.vercel.app"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

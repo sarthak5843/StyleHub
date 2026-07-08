@@ -21,7 +21,7 @@ public class Order {
     private User user;
 
     // One order has many order items
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<OrderItem> orderItems;
 
     @Column(nullable = false)

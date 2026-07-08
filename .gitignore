@@ -5,3 +5,18 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Backend secrets
+backend/src/main/resources/application.properties
+
+# Frontend env
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+
+# Build outputs
+backend/target/
+frontend/build/
+
+# Node modules
+frontend/node_modules/
